@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="${AIOCO_REPO_URL:-https://github.com/FirmanWahyudi007/orchestra-hermes}"
+REPO_URL="${AIOCO_REPO_URL:-https://github.com/FirmanWahyudi007/ai-company-agents}"
 REF="${AIOCO_REF:-main}"
-INSTALL_DIR="${AIOCO_INSTALL_DIR:-$HOME/.local/share/orchestra-hermes}"
+INSTALL_DIR="${AIOCO_INSTALL_DIR:-$HOME/.local/share/ai-company-agents}"
 BIN_DIR="${AI_COMPANY_BIN_DIR:-$HOME/.local/bin}"
 TMP="$(mktemp -d /tmp/aioco-online-XXXXXX)"
 

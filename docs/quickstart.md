@@ -7,7 +7,7 @@ AI Company OS is not a computer operating system. It is a terminal-native multi-
 Online install, no clone needed:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/orchestra-hermes/main/install-online.sh | bash
+curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/ai-company-agents/main/install-online.sh | bash
 ```
 
 From cloned repo:

@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 DIST="$ROOT/dist"
-NAME="orchestra-hermes-$VERSION"
+NAME="ai-company-agents-$VERSION"
 mkdir -p "$DIST"
 TMP="$(mktemp -d /tmp/aioco-package-XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT

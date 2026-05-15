@@ -24,7 +24,7 @@ Turn business goals into structured reviews, specialist recommendations, audited
 Online install, no clone needed:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/orchestra-hermes/main/install-online.sh | bash
+curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/ai-company-agents/main/install-online.sh | bash
 ```
 
 From cloned repo:
