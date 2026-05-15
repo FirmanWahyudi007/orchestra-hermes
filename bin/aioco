@@ -41,6 +41,9 @@ case "$cmd" in
   memory)
     "$ROOT/scripts/memory" "$@"
     ;;
+  model)
+    "$ROOT/scripts/model" "$@"
+    ;;
   license-audit)
     "$ROOT/scripts/license-audit" "$@"
     ;;
@@ -68,6 +71,7 @@ Usage:
   aioco test
   aioco doctor
   aioco memory [list|approve TASK_ID|reject TASK_ID]
+  aioco model [status|sync|test]
   aioco license-audit
   aioco secure
   aioco version

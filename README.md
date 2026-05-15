@@ -223,6 +223,7 @@ Dashboard:
 - `docs/phase-0-validation-plan.md`
 - `docs/phase-0-interview-script.md`
 - `docs/validation-scorecard.md`
+- `docs/model-and-token-setup.md`
 - `docs/v0.2.0-beta.2-backlog.md`
 
 ## Notes

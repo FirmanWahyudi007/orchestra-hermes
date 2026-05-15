@@ -10,32 +10,35 @@ cleanup() {
 trap cleanup EXIT
 
 cd "$ROOT"
-echo "[1/8] Python compile"
-python3 -m py_compile scripts/*.py scripts/doctor scripts/memory scripts/status scripts/dashboard
+echo "[1/9] Python compile"
+python3 -m py_compile scripts/*.py scripts/doctor scripts/memory scripts/model scripts/status scripts/dashboard
 
-echo "[2/8] CLI help"
+echo "[2/9] CLI help"
 aioco help >/dev/null
 
-echo "[3/8] Fresh init"
+echo "[3/9] Model status"
+aioco model status >/tmp/aioco-model-status.out || true
+
+echo "[4/9] Fresh init"
 aioco init "$TMP/workspace" >/dev/null
 cd "$TMP/workspace"
 test -f README.md
 test -f .ai-company/tasks/first-task.md
 test -d .ai-company/company-memory/draft
 
-echo "[4/8] Doctor"
+echo "[5/9] Doctor"
 aioco doctor >/tmp/aioco-doctor.out
 
-echo "[5/8] Fake E2E"
+echo "[6/9] Fake E2E"
 AI_COMPANY_FAKE_AGENTS=true aioco intake "Regression fake run" --fake-run >/tmp/aioco-fake.out
 aioco status | grep -q 'done'
 test -f .ai-company/outputs/20260515-001/ceo-final.md
 
-echo "[6/8] Memory approval"
+echo "[7/9] Memory approval"
 aioco memory approve 20260515-001 >/tmp/aioco-memory.out
 test -f .ai-company/company-memory/approved/20260515-001-decision.md
 
-echo "[7/8] Dashboard HTTP"
+echo "[8/9] Dashboard HTTP"
 aioco dashboard >/tmp/aioco-dashboard.out
 python3 -m http.server "$PORT" --bind 127.0.0.1 --directory .ai-company/dashboard >/tmp/aioco-http.out 2>&1 &
 SERVER_PID=$!
@@ -53,7 +56,7 @@ if [[ "$ready" != "true" ]]; then
 fi
 curl -fsS "http://127.0.0.1:$PORT/" | grep -q '20260515-001'
 
-echo "[8/8] License + secret scan"
+echo "[9/9] License + secret scan"
 aioco license-audit >/tmp/aioco-license.out
 aioco secure >/tmp/aioco-secure.out
 

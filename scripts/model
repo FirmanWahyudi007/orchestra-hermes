@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES_ROOT = Path.home() / ".hermes" / "profiles"
+BASE_CONFIG = Path.home() / ".hermes" / "config.yaml"
+AGENTS = ["product", "cto", "cfo", "cmo", "coo", "legal", "auditor", "ceo"]
+
+
+def err(code: str, msg: str, fix: str | None = None, rc: int = 1) -> int:
+    print(f"[aioco ERR {code}] {msg}", file=sys.stderr)
+    if fix:
+        print(f"Fix: {fix}", file=sys.stderr)
+    return rc
+
+
+def read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return ""
+
+
+def extract_top_config(text: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == "model:":
+            j = i + 1
+            while j < len(lines) and (lines[j].startswith(" ") or not lines[j].strip()):
+                raw = lines[j]
+                stripped = raw.strip()
+                if ":" in stripped:
+                    k, v = stripped.split(":", 1)
+                    out[f"model.{k.strip()}"] = v.strip().strip('"\'')
+                j += 1
+            break
+    # custom_providers summary, no secrets
+    providers = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("- name:"):
+            providers.append(stripped.split(":", 1)[1].strip().strip('"\''))
+    if providers:
+        out["custom_providers"] = ", ".join(providers)
+    return out
+
+
+def has_credential(text: str) -> bool:
+    markers = ["api_key:", "ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GOOGLE_API_KEY", "token:"]
+    redacted_only = text.replace("[REDACTED]", "")
+    return any(m in redacted_only for m in markers)
+
+
+def profile_config(agent: str) -> Path:
+    return PROFILES_ROOT / agent / "config.yaml"
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    print("AI Company OS model status")
+    print("")
+    if not BASE_CONFIG.exists():
+        return err("E006", f"Hermes config missing: {BASE_CONFIG}", "configure Hermes, then run: aioco model sync")
+    cfg = read_text(BASE_CONFIG)
+    top = extract_top_config(cfg)
+    print(f"base config: {BASE_CONFIG}")
+    print(f"default provider: {top.get('model.provider', 'unknown')}")
+    print(f"default model: {top.get('model.default', 'unknown')}")
+    print(f"custom providers: {top.get('custom_providers', 'none')}")
+    print(f"credential marker present: {'yes' if has_credential(cfg) else 'no'}")
+    print("")
+    synced = 0
+    missing = 0
+    drift = 0
+    for agent in AGENTS:
+        p = profile_config(agent)
+        if not p.exists():
+            missing += 1
+            print(f"FAIL {agent}: config missing")
+            continue
+        txt = read_text(p)
+        same = txt == cfg
+        if same:
+            synced += 1
+            print(f"PASS {agent}: synced")
+        else:
+            drift += 1
+            prof = extract_top_config(txt)
+            print(f"WARN {agent}: config differs provider={prof.get('model.provider','unknown')} model={prof.get('model.default','unknown')}")
+    print("")
+    print(f"profiles synced: {synced}/{len(AGENTS)}")
+    if missing or drift:
+        print("real-run ready: no")
+        print("next: aioco model sync")
+        return 2
+    print("real-run ready: yes")
+    return 0
+
+
+def cmd_sync(args: argparse.Namespace) -> int:
+    if not BASE_CONFIG.exists():
+        return err("E006", f"Hermes config missing: {BASE_CONFIG}", "configure Hermes first")
+    for agent in AGENTS:
+        d = PROFILES_ROOT / agent
+        d.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(BASE_CONFIG, d / "config.yaml")
+        print(f"synced {agent}: {d / 'config.yaml'}")
+    print("MODEL_SYNC_OK")
+    return 0
+
+
+def cmd_test(args: argparse.Namespace) -> int:
+    agent = args.agent
+    if shutil.which(agent) is None:
+        return err("E002", f"agent command missing: {agent}", "run installer/profile setup first")
+    if not profile_config(agent).exists():
+        return err("E006", f"profile config missing for {agent}", "aioco model sync")
+    cmd = [agent, "chat", "-Q", "-q", "Reply with MODEL_TEST_OK only."]
+    print(f"Testing model via profile: {agent}")
+    print("This uses one small real model call.")
+    try:
+        proc = subprocess.run(cmd, text=True, capture_output=True, timeout=args.timeout)
+    except subprocess.TimeoutExpired:
+        return err("E007", "model test timed out", "check provider/model latency or credentials")
+    out = (proc.stdout or "") + (proc.stderr or "")
+    redacted = out.replace(os.environ.get("ANTHROPIC_API_KEY", "__NO__"), "[REDACTED]")
+    if proc.returncode != 0:
+        print(redacted[-2000:], file=sys.stderr)
+        return err("E006", "model test failed", "aioco model status && aioco model sync")
+    if "MODEL_TEST_OK" not in out:
+        print(redacted[-2000:])
+        return err("E008", "model test returned unexpected output", "check selected model/profile")
+    print("MODEL_TEST_OK")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="aioco model")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    sub.add_parser("sync")
+    t = sub.add_parser("test")
+    t.add_argument("--agent", default="ceo", choices=AGENTS)
+    t.add_argument("--timeout", type=int, default=90)
+    args = parser.parse_args()
+    if args.cmd == "status":
+        return cmd_status(args)
+    if args.cmd == "sync":
+        return cmd_sync(args)
+    if args.cmd == "test":
+        return cmd_test(args)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -55,11 +55,20 @@ Open:
 
 ## Real run
 
-May spend model/API tokens through Hermes profiles:
+After Hermes credentials are configured, verify model readiness:
 
 ```bash
-aioco intake "Decide first product launch plan" --run
+aioco model status
+aioco model test
 ```
+
+Then run:
+
+```bash
+aioco intake "Decide first product launch plan for aioco" --run
+```
+
+See `docs/model-and-token-setup.md` for token and credential safety.
 
 ## Approve memory
 
