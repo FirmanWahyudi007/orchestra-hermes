@@ -187,7 +187,7 @@ cd agents/ceo
 Each task creates:
 
 ```txt
-shared/outputs/<task-id>/
+.ai-company/outputs/<task-id>/
 ├── status.json          # machine-readable status tracker
 ├── summary.md           # human-readable run summary
 ├── product.md
@@ -204,7 +204,7 @@ shared/outputs/<task-id>/
 Logs:
 
 ```txt
-shared/logs/<task-id>/
+.ai-company/logs/<task-id>/
 ├── events.jsonl
 ├── product.log
 ├── cto.log
@@ -214,9 +214,16 @@ shared/logs/<task-id>/
 Dashboard:
 
 ```txt
-shared/dashboard/index.html
-shared/dashboard/task-<task-id>.html
+.ai-company/dashboard/index.html
+.ai-company/dashboard/task-<task-id>.html
 ```
+
+## Validation and release planning
+
+- `docs/phase-0-validation-plan.md`
+- `docs/phase-0-interview-script.md`
+- `docs/validation-scorecard.md`
+- `docs/v0.2.0-beta.2-backlog.md`
 
 ## Notes
 
