@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from pathlib import Path
+
+RUNTIME_ROOT = Path(os.environ.get("AI_COMPANY_RUNTIME_DIR", Path.cwd() / ".ai-company")).resolve()
+MEM = RUNTIME_ROOT / "company-memory"
+DRAFT = MEM / "draft"
+APPROVED = MEM / "approved"
+REJECTED = MEM / "rejected"
+
+
+def ensure() -> None:
+    for p in [DRAFT, APPROVED, REJECTED]:
+        p.mkdir(parents=True, exist_ok=True)
+
+
+def list_dir(label: str, path: Path) -> None:
+    files = sorted(path.glob("*.md"))
+    print(f"## {label} ({len(files)})")
+    for f in files:
+        print(f"- {f.name}")
+    print("")
+
+
+def move(task_id: str, src: Path, dst: Path, action: str) -> int:
+    ensure()
+    candidates = [src / f"{task_id}-decision.md", src / f"{task_id}.md"]
+    found = next((p for p in candidates if p.exists()), None)
+    if not found:
+        print(f"No draft memory found for {task_id} in {src}", file=sys.stderr)
+        return 1
+    target = dst / found.name
+    shutil.move(str(found), str(target))
+    print(f"Memory {action}: {target}")
+    return 0
+
+
+def main() -> int:
+    ensure()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
+    if cmd == "list":
+        print(f"Memory root: {MEM}")
+        list_dir("draft", DRAFT)
+        list_dir("approved", APPROVED)
+        list_dir("rejected", REJECTED)
+        return 0
+    if cmd == "approve" and len(sys.argv) == 3:
+        return move(sys.argv[2], DRAFT, APPROVED, "approved")
+    if cmd == "reject" and len(sys.argv) == 3:
+        return move(sys.argv[2], DRAFT, REJECTED, "rejected")
+    print("Usage:")
+    print("  aioco memory list")
+    print("  aioco memory approve TASK_ID")
+    print("  aioco memory reject TASK_ID")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

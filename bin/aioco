@@ -35,6 +35,9 @@ case "$cmd" in
   doctor)
     "$ROOT/scripts/doctor" "$@"
     ;;
+  memory)
+    "$ROOT/scripts/memory" "$@"
+    ;;
   license-audit)
     "$ROOT/scripts/license-audit" "$@"
     ;;
@@ -57,6 +60,7 @@ Usage:
   aioco dashboard [serve PORT HOST]
   aioco smoke-test
   aioco doctor
+  aioco memory [list|approve TASK_ID|reject TASK_ID]
   aioco license-audit
   aioco secure
   aioco root

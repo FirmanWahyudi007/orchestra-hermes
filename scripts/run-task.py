@@ -82,10 +82,14 @@ def render(template_path: Path, task_file: Path, out_dir: Path) -> str:
 
 
 def collect_company_memory() -> str:
-    mem_dir = RUNTIME_ROOT / "company-memory"
-    files = sorted(mem_dir.glob("*.md"))
+    mem_root = RUNTIME_ROOT / "company-memory"
+    approved_dir = mem_root / "approved"
+    files = sorted(approved_dir.glob("*.md"))
     if not files:
-        return "No company memory recorded yet."
+        # Backward-compatible fallback for older workspaces.
+        files = sorted(mem_root.glob("*.md"))
+    if not files:
+        return "No approved company memory recorded yet."
     chunks = []
     for path in files:
         chunks.append(f"# {path.name}\n\n{path.read_text()}")
@@ -218,12 +222,14 @@ def maybe_update_memory(task_id: str, out_dir: Path) -> None:
     summary = [
         f"# {task_id}",
         "",
-        "Auto-generated from CEO final output. Review before treating as permanent memory.",
+        "Draft memory generated from CEO final output.",
+        "Review it, then run:",
+        f"`aioco memory approve {task_id}` or `aioco memory reject {task_id}`",
         "",
         final[:4000],
         "",
     ]
-    write(RUNTIME_ROOT / "company-memory" / f"{task_id}-decision.md", "\n".join(summary))
+    write(RUNTIME_ROOT / "company-memory" / "draft" / f"{task_id}-decision.md", "\n".join(summary))
 
 
 def main() -> int:

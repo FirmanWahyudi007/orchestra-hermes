@@ -129,6 +129,16 @@ aioco dashboard serve 8123
 # open http://127.0.0.1:8123
 ```
 
+Memory approval:
+
+```bash
+aioco memory list
+aioco memory approve YYYYMMDD-001
+aioco memory reject YYYYMMDD-001
+```
+
+Only `.ai-company/company-memory/approved/*.md` is injected into future prompts. CEO output first lands in `draft/`.
+
 License audit before public release:
 
 ```bash
