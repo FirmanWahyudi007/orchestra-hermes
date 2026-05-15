@@ -63,11 +63,12 @@ Start:
   aioco init my-company
   cd my-company
   aioco doctor
+  aioco model status
   AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run
   aioco dashboard
 
 Update:
-  curl -fsSL $REPO_URL/raw/main/install-online.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/ai-company-agents/main/install-online.sh | bash
 
 Uninstall symlink only:
   $INSTALL_DIR/uninstall.sh
