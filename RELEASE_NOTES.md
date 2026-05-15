@@ -17,6 +17,14 @@ Turns a business goal into structured multi-agent review:
 
 ## Install
 
+Online install, no clone needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/orchestra-hermes/main/install-online.sh | bash
+```
+
+From cloned repo:
+
 ```bash
 ./install.sh
 ```

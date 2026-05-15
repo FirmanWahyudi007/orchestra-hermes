@@ -21,6 +21,14 @@ Turn business goals into structured reviews, specialist recommendations, audited
 
 ## Install
 
+Online install, no clone needed:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FirmanWahyudi007/orchestra-hermes/main/install-online.sh | bash
+```
+
+From cloned repo:
+
 ```bash
 ./install.sh
 ```
