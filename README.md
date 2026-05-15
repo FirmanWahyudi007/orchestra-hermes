@@ -25,10 +25,22 @@ Turn business goals into structured reviews, specialist recommendations, audited
 ./install.sh
 ```
 
+Check version:
+
+```bash
+aioco version
+```
+
 If needed:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
+```
+
+Uninstall symlink only:
+
+```bash
+./uninstall.sh
 ```
 
 ## Workspace quickstart
@@ -40,6 +52,7 @@ aioco doctor
 AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run
 aioco status
 aioco dashboard
+aioco test
 ```
 
 Runtime lives in current project:

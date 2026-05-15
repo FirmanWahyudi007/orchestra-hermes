@@ -32,6 +32,9 @@ case "$cmd" in
   smoke-test)
     "$ROOT/scripts/smoke-test" "$@"
     ;;
+  test)
+    "$ROOT/scripts/test" "$@"
+    ;;
   doctor)
     "$ROOT/scripts/doctor" "$@"
     ;;
@@ -43,6 +46,9 @@ case "$cmd" in
     ;;
   secure)
     "$ROOT/scripts/credential-safety" "$@"
+    ;;
+  version|--version|-v)
+    cat "$ROOT/VERSION"
     ;;
   root)
     echo "$ROOT"
@@ -59,10 +65,12 @@ Usage:
   aioco status [task-id]
   aioco dashboard [serve PORT HOST]
   aioco smoke-test
+  aioco test
   aioco doctor
   aioco memory [list|approve TASK_ID|reject TASK_ID]
   aioco license-audit
   aioco secure
+  aioco version
   aioco root
 
 Environment:

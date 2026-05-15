@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+DIST="$ROOT/dist"
+NAME="orchestra-hermes-$VERSION"
+mkdir -p "$DIST"
+TMP="$(mktemp -d /tmp/aioco-package-XXXXXX)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$TMP/$NAME"
+rsync -a "$ROOT/" "$TMP/$NAME/" \
+  --exclude '.git/' \
+  --exclude '.ai-company/' \
+  --exclude 'dist/' \
+  --exclude 'shared/logs/' \
+  --exclude 'shared/outputs/' \
+  --exclude 'shared/dashboard/' \
+  --exclude '__pycache__/'
+(
+  cd "$TMP"
+  tar -czf "$DIST/$NAME.tar.gz" "$NAME"
+)
+echo "$DIST/$NAME.tar.gz"

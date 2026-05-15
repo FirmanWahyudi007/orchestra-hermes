@@ -1,5 +1,6 @@
 # AI Company OS runtime
 .ai-company/
+dist/
 shared/logs/
 shared/outputs/
 shared/dashboard/

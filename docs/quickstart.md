@@ -1,0 +1,71 @@
+# AI Company OS Quickstart
+
+AI Company OS is not a computer operating system. It is a terminal-native multi-agent orchestration tool. Outputs are decision support and require human review.
+
+## Install
+
+```bash
+./install.sh
+```
+
+If `aioco` is not found:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+## Create workspace
+
+```bash
+aioco init my-company
+cd my-company
+```
+
+## Check environment
+
+```bash
+aioco doctor
+```
+
+Warnings about `aioco secure` or `aioco license-audit` are normal for a fresh workspace.
+
+## First safe run
+
+No model/API tokens used:
+
+```bash
+AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run
+aioco status
+aioco dashboard
+```
+
+Open:
+
+```txt
+.ai-company/dashboard/index.html
+```
+
+## Real run
+
+May spend model/API tokens through Hermes profiles:
+
+```bash
+aioco intake "Decide first product launch plan" --run
+```
+
+## Approve memory
+
+CEO output becomes draft memory first:
+
+```bash
+aioco memory list
+aioco memory approve YYYYMMDD-001
+```
+
+Only approved memory is injected into future prompts.
+
+## Verify install
+
+```bash
+aioco test
+```
