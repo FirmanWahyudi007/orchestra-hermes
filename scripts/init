@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TARGET="${1:-.}"
+mkdir -p "$TARGET"
+TARGET="$(cd "$TARGET" && pwd)"
+RUNTIME="$TARGET/.ai-company"
+
+mkdir -p \
+  "$RUNTIME/tasks" \
+  "$RUNTIME/outputs" \
+  "$RUNTIME/logs" \
+  "$RUNTIME/dashboard" \
+  "$RUNTIME/company-memory" \
+  "$TARGET/examples/tasks"
+
+cp "$ROOT/shared/tasks/task-template.md" "$RUNTIME/tasks/task-template.md"
+cp "$ROOT/examples/tasks/"*.md "$TARGET/examples/tasks/"
+
+cat > "$TARGET/.gitignore" <<'EOF'
+# AI Company OS runtime
+.ai-company/logs/
+.ai-company/outputs/
+.ai-company/dashboard/
+
+# Keep editable briefs and approved memory if you want to version them
+# .ai-company/tasks/
+# .ai-company/company-memory/
+EOF
+
+cat > "$TARGET/README.md" <<'EOF'
+# AI Company OS Workspace
+
+AI Company OS is not a computer operating system. It is a terminal-native multi-agent orchestration workflow. Outputs are decision support and require human review.
+
+## Quickstart
+
+```bash
+aioco doctor
+AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run
+aioco status
+aioco dashboard
+```
+
+Dashboard file:
+
+```txt
+.ai-company/dashboard/index.html
+```
+
+Serve dashboard:
+
+```bash
+aioco dashboard serve 8123 127.0.0.1
+```
+
+## Real run
+
+Real runs use Hermes profile commands and may spend model/API tokens:
+
+```bash
+aioco intake "Decide launch plan" --run
+```
+
+## Runtime layout
+
+```txt
+.ai-company/
+├── tasks/
+├── outputs/
+├── logs/
+├── dashboard/
+└── company-memory/
+```
+EOF
+
+cat > "$TARGET/.ai-company/README.md" <<'EOF'
+# .ai-company runtime
+
+- `tasks/` task briefs
+- `outputs/` agent outputs per task
+- `logs/` raw run logs and events
+- `dashboard/` generated static dashboard
+- `company-memory/` reviewable decision memory
+EOF
+
+cat > "$RUNTIME/company-memory/README.md" <<'EOF'
+# Company Memory
+
+Put approved, durable business context here as Markdown.
+
+Files here are injected into future agent prompts.
+Do not store secrets, API keys, passwords, or private tokens.
+EOF
+
+cat > "$RUNTIME/tasks/first-task.md" <<'EOF'
+# Task Brief
+
+## Task ID
+first-task
+
+## Requested By
+User
+
+## Business Goal
+Decide first useful AI Company OS workflow for this workspace.
+
+## Context
+Fresh aioco workspace. Need small MVP decision with clear next action.
+
+## Constraints
+- Prefer low-cost MVP validation.
+- Use fake mode first before real model/API run.
+- Do not include secrets in prompts or outputs.
+
+## Required Agents
+- Product
+- CTO
+- CFO
+- CMO
+- COO
+- Legal/Risk
+- Auditor
+- CEO
+
+## Expected Output
+- Recommended workflow
+- MVP scope
+- Risks
+- Next actions
+EOF
+
+printf 'Initialized AI Company OS workspace: %s\n' "$TARGET"
+printf 'Runtime: %s\n' "$RUNTIME"
+printf '\nNext:\n'
+printf '  cd %q\n' "$TARGET"
+printf '  aioco doctor\n'
+printf '  AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run\n'
+printf '  aioco dashboard\n'

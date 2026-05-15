@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+GOAL="${1:-}"
+if [[ -z "$GOAL" ]]; then
+  echo "Usage: ./scripts/ceo-intake \"business goal\" [--run|--fake-run]" >&2
+  exit 1
+fi
+MODE="${2:-}"
+TASK_FILE="$($ROOT/scripts/new-task "$GOAL")"
+TODAY="$(date +%Y-%m-%d)"
+cat > "$TASK_FILE" <<EOF
+# Task Brief
+
+## Task ID
+$(basename "$TASK_FILE" .md)
+
+## Requested By
+User
+
+## Business Goal
+$GOAL
+
+## Context
+Created by CEO intake on $TODAY. User goal needs specialist review before execution.
+
+## Constraints
+- Budget: Unknown
+- Deadline: Unknown
+- Tools: Hermes profiles, AI Company OS CLI
+- Team: CEO, COO, CTO, CFO, CMO, Product, Legal/Risk, Auditor
+- Market: Unknown
+- Risk tolerance: Prefer low-cost MVP validation before expensive execution
+
+## Required Agents
+- Product
+- CTO
+- CFO
+- CMO
+- COO
+- Legal/Risk
+- Auditor
+- CEO
+
+## Expected Output
+- Strategy
+- Execution plan
+- Cost estimate
+- Technical plan
+- Marketing plan
+- Risk review
+- Final decision
+EOF
+
+echo "$TASK_FILE"
+
+case "$MODE" in
+  --run)
+    AI_COMPANY_APPROVED=true "$ROOT/scripts/run-all" "$TASK_FILE"
+    ;;
+  --fake-run)
+    AI_COMPANY_FAKE_AGENTS=true "$ROOT/scripts/run-all" "$TASK_FILE"
+    ;;
+  "")
+    echo "Edit task, then run:"
+    echo "  ./scripts/run-all $TASK_FILE"
+    ;;
+  *)
+    echo "Unknown mode: $MODE" >&2
+    exit 1
+    ;;
+esac

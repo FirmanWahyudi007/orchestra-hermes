@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from pathlib import Path
+import html
+import json
+import os
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_ROOT = Path(os.environ.get('AI_COMPANY_RUNTIME_DIR', Path.cwd() / '.ai-company')).resolve()
+DASH = RUNTIME_ROOT / 'dashboard'
+OUTPUTS = RUNTIME_ROOT / 'outputs'
+TASKS = ROOT / 'shared/tasks'
+
+CSS = '''
+body{font-family:Inter,system-ui,sans-serif;background:#0b1020;color:#e5e7eb;margin:0;padding:32px}a{color:#93c5fd}.card{background:#111827;border:1px solid #374151;border-radius:14px;padding:18px;margin:14px 0}.ok{color:#34d399}.fail{color:#f87171}.run{color:#fbbf24}code{background:#1f2937;padding:2px 6px;border-radius:6px}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #374151;padding:8px;text-align:left}pre{white-space:pre-wrap;background:#020617;padding:16px;border-radius:12px;overflow:auto}
+'''
+
+def load_statuses():
+    rows=[]
+    for p in sorted(OUTPUTS.glob('*/status.json'), reverse=True):
+        try:
+            s=json.loads(p.read_text())
+            rows.append(s)
+        except Exception:
+            pass
+    return rows
+
+def generate():
+    DASH.mkdir(parents=True, exist_ok=True)
+    rows=load_statuses()
+    cards=[]
+    for s in rows:
+        task_id=s.get('task_id','unknown')
+        status=s.get('status','unknown')
+        cls='ok' if status=='done' else 'fail' if status=='failed' else 'run'
+        agents=' '.join(f"<code>{html.escape(a)}:{html.escape(str(i.get('status')))}</code>" for a,i in s.get('agents',{}).items())
+        cards.append(f'''<div class="card"><h2><a href="task-{html.escape(task_id)}.html">{html.escape(task_id)}</a> <span class="{cls}">{html.escape(status)}</span></h2><p>Updated: {html.escape(s.get('updated_at',''))}</p><p>{agents}</p></div>''')
+        generate_task_page(task_id, s)
+    index=f'''<!doctype html><html><head><meta charset="utf-8"><title>AI Company OS Dashboard</title><style>{CSS}</style></head><body><h1>AI Company OS Dashboard</h1><p>Tasks: {len(rows)}</p>{''.join(cards) or '<p>No task runs yet.</p>'}</body></html>'''
+    (DASH/'index.html').write_text(index)
+    print(DASH/'index.html')
+
+def generate_task_page(task_id, s):
+    out=OUTPUTS/task_id
+    parts=[f'<h1>{html.escape(task_id)}</h1><p>Status: <code>{html.escape(s.get("status",""))}</code></p><p><a href="index.html">Back</a></p>']
+    task_file=Path(s.get('task_file',''))
+    if task_file.exists():
+        parts.append(f'<div class="card"><h2>Task Brief</h2><pre>{html.escape(task_file.read_text())}</pre></div>')
+    for name in ['product','cto','cfo','cmo','coo','legal','auditor','ceo-final','summary']:
+        p=out/f'{name}.md'
+        if p.exists():
+            parts.append(f'<div class="card"><h2>{html.escape(name)}</h2><pre>{html.escape(p.read_text())}</pre></div>')
+    page=f'<!doctype html><html><head><meta charset="utf-8"><title>{html.escape(task_id)}</title><style>{CSS}</style></head><body>{"".join(parts)}</body></html>'
+    (DASH/f'task-{task_id}.html').write_text(page)
+
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='serve':
+        generate()
+        port=int(sys.argv[2]) if len(sys.argv)>2 else 8123
+        host=sys.argv[3] if len(sys.argv)>3 else os.environ.get('AI_COMPANY_DASHBOARD_HOST','127.0.0.1')
+        os.chdir(DASH)
+        print(f'http://{host}:{port}')
+        ThreadingHTTPServer((host,port),SimpleHTTPRequestHandler).serve_forever()
+    else:
+        generate()

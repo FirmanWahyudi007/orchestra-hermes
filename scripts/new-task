@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_ROOT="${AI_COMPANY_RUNTIME_DIR:-$PWD/.ai-company}"
+TASK_DIR="$RUNTIME_ROOT/tasks"
+TITLE="${1:-Untitled Task}"
+DATE="$(date +%Y%m%d)"
+mkdir -p "$TASK_DIR"
+N=1
+while true; do
+  ID="${DATE}-$(printf '%03d' "$N")"
+  FILE="$TASK_DIR/$ID.md"
+  [ ! -e "$FILE" ] && break
+  N=$((N+1))
+done
+cp "$ROOT/shared/tasks/task-template.md" "$FILE"
+python3 - "$FILE" "$ID" "$TITLE" <<'PY'
+from pathlib import Path
+import sys
+p=Path(sys.argv[1]); task_id=sys.argv[2]; title=sys.argv[3]
+s=p.read_text()
+s=s.replace('YYYYMMDD-001', task_id, 1)
+s=s.replace('Describe the business outcome.', title, 1)
+p.write_text(s)
+PY
+echo "$FILE"

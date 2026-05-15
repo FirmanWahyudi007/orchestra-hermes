@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/.." && pwd)"
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  init)
+    "$ROOT/scripts/init" "$@"
+    ;;
+  intake)
+    "$ROOT/scripts/ceo-intake" "$@"
+    ;;
+  run)
+    "$ROOT/scripts/run-all" "$@"
+    ;;
+  run-task)
+    "$ROOT/scripts/run-task" "$@"
+    ;;
+  status)
+    "$ROOT/scripts/status" "$@"
+    ;;
+  dashboard)
+    "$ROOT/scripts/dashboard" "$@"
+    ;;
+  smoke-test)
+    "$ROOT/scripts/smoke-test" "$@"
+    ;;
+  doctor)
+    "$ROOT/scripts/doctor" "$@"
+    ;;
+  license-audit)
+    "$ROOT/scripts/license-audit" "$@"
+    ;;
+  secure)
+    "$ROOT/scripts/credential-safety" "$@"
+    ;;
+  root)
+    echo "$ROOT"
+    ;;
+  help|-h|--help)
+    cat <<'EOF'
+AI Company OS (CLI Edition)
+
+Usage:
+  aioco init [dir]
+  aioco intake "business goal" [--run|--fake-run]
+  aioco run .ai-company/tasks/YYYYMMDD-001.md
+  aioco run-task .ai-company/tasks/YYYYMMDD-001.md [agent ...]
+  aioco status [task-id]
+  aioco dashboard [serve PORT HOST]
+  aioco smoke-test
+  aioco doctor
+  aioco license-audit
+  aioco secure
+  aioco root
+
+Environment:
+  AI_COMPANY_AUTO_APPROVE=true   auto-approve real runs (default)
+  AI_COMPANY_AUTO_APPROVE=false  require typing RUN before real runs
+  AI_COMPANY_FAKE_AGENTS=true    use fake outputs, no model/API tokens
+  AI_COMPANY_RETRIES=1           retry failed agent runs
+EOF
+    ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    "$0" help >&2
+    exit 1
+    ;;
+esac

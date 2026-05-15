@@ -1,0 +1,21 @@
+# AI Company OS runtime
+.ai-company/
+shared/logs/
+shared/outputs/
+shared/dashboard/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets
+.env
+*.env
+*.key
+*.pem
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/

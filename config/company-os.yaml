@@ -1,0 +1,50 @@
+company:
+  name: AI Company OS
+  root: /home/vibecode/ai-company
+
+agents:
+  order:
+    - product
+    - cto
+    - cfo
+    - cmo
+    - coo
+    - legal
+    - auditor
+    - ceo
+  specialists:
+    - product
+    - cto
+    - cfo
+    - cmo
+    - coo
+    - legal
+
+execution:
+  retries: 1
+  continue_on_error: false
+  approval_required: false
+  auto_approve: true
+  fake_mode_env: AI_COMPANY_FAKE_AGENTS
+
+memory:
+  inject_company_memory: true
+  auto_write_decision_memory: true
+  memory_dir: $PWD/.ai-company/company-memory
+
+paths:
+  runtime_root: $PWD/.ai-company
+  tasks: $PWD/.ai-company/tasks
+  outputs: $PWD/.ai-company/outputs
+  logs: $PWD/.ai-company/logs
+  dashboard: $PWD/.ai-company/dashboard
+  memory: $PWD/.ai-company/company-memory
+  templates: shared/templates
+
+dashboard:
+  host: 100.108.168.76
+  port: 8123
+
+budget:
+  max_agents_per_task: 8
+  require_user_approval_before_real_run: false

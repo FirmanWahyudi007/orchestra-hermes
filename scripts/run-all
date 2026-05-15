@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TASK_FILE="${1:-}"
+if [[ -z "$TASK_FILE" ]]; then
+  echo "Usage: ./scripts/run-all shared/tasks/YYYYMMDD-001.md" >&2
+  exit 1
+fi
+export AI_COMPANY_RETRIES="${AI_COMPANY_RETRIES:-1}"
+export AI_COMPANY_CONTINUE_ON_ERROR="${AI_COMPANY_CONTINUE_ON_ERROR:-false}"
+export AI_COMPANY_AUTO_APPROVE="${AI_COMPANY_AUTO_APPROVE:-true}"
+
+if [[ "${AI_COMPANY_AUTO_APPROVE}" != "true" && "${AI_COMPANY_APPROVED:-false}" != "true" && "${AI_COMPANY_FAKE_AGENTS:-false}" != "true" ]]; then
+  echo "Approval required before real agent run."
+  echo "Task: $TASK_FILE"
+  echo "Agents: product cto cfo cmo coo legal auditor ceo"
+  echo "This may use model/API tokens."
+  printf "Type RUN to continue: "
+  read -r answer
+  if [[ "$answer" != "RUN" ]]; then
+    echo "Cancelled."
+    exit 2
+  fi
+else
+  if [[ "${AI_COMPANY_FAKE_AGENTS:-false}" != "true" ]]; then
+    echo "Auto-approval enabled for real agent run."
+  fi
+fi
+
+"$ROOT/scripts/run-task" "$TASK_FILE" product cto cfo cmo coo legal auditor ceo

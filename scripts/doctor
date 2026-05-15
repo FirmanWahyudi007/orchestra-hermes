@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import os
+import shutil
+import socket
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME_ROOT = Path(os.environ.get("AI_COMPANY_RUNTIME_DIR", Path.cwd() / ".ai-company")).resolve()
+AGENTS = ["product", "cto", "cfo", "cmo", "coo", "legal", "auditor", "ceo"]
+PROFILE_ROOT = Path.home() / ".hermes" / "profiles"
+
+
+def ok(name: str, detail: str = "") -> tuple[bool, str, str]:
+    return True, name, detail
+
+
+def fail(name: str, detail: str) -> tuple[bool, str, str]:
+    return False, name, detail
+
+
+def warn(name: str, detail: str) -> tuple[None, str, str]:
+    return None, name, detail
+
+
+def command_exists(cmd: str) -> bool:
+    return shutil.which(cmd) is not None
+
+
+def run_quiet(cmd: list[str], timeout: int = 8) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+
+
+def port_available(host: str, port: int) -> bool:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(1)
+            return s.connect_ex((host, port)) != 0
+    except OSError:
+        return False
+
+
+def check_hermes() -> list[tuple[bool | None, str, str]]:
+    checks = []
+    if command_exists("hermes"):
+        checks.append(ok("hermes CLI", shutil.which("hermes") or "found"))
+    else:
+        checks.append(fail("hermes CLI", "not found on PATH"))
+
+    missing_cmds = [a for a in AGENTS if not command_exists(a)]
+    if missing_cmds:
+        checks.append(fail("agent commands", "missing: " + ", ".join(missing_cmds)))
+    else:
+        checks.append(ok("agent commands", ", ".join(AGENTS)))
+
+    missing_profiles = [a for a in AGENTS if not (PROFILE_ROOT / a).exists()]
+    if missing_profiles:
+        checks.append(fail("Hermes profiles", "missing: " + ", ".join(missing_profiles)))
+    else:
+        checks.append(ok("Hermes profiles", str(PROFILE_ROOT)))
+
+    config = Path.home() / ".hermes" / "config.yaml"
+    if config.exists():
+        checks.append(ok("Hermes config", str(config)))
+    else:
+        checks.append(warn("Hermes config", "~/.hermes/config.yaml not found; real runs may fail"))
+
+    return checks
+
+
+def check_credentials_shape() -> tuple[bool | None, str, str]:
+    config = Path.home() / ".hermes" / "config.yaml"
+    if not config.exists():
+        return warn("provider credentials", "cannot check; config missing")
+    text = config.read_text(errors="ignore").lower()
+    markers = ["api_key", "api-key", "apikey", "auth_token", "token", "provider"]
+    if any(m in text for m in markers):
+        return ok("provider credentials", "config has provider/credential markers; values not printed")
+    return warn("provider credentials", "no obvious provider credential markers; fake mode still works")
+
+
+def check_runtime() -> list[tuple[bool | None, str, str]]:
+    checks = []
+    try:
+        for sub in ["tasks", "outputs", "logs", "dashboard", "company-memory"]:
+            p = RUNTIME_ROOT / sub
+            p.mkdir(parents=True, exist_ok=True)
+            test = p / ".write-test"
+            test.write_text("ok")
+            test.unlink()
+        checks.append(ok("runtime write permissions", str(RUNTIME_ROOT)))
+    except Exception as exc:  # noqa: BLE001
+        checks.append(fail("runtime write permissions", f"{RUNTIME_ROOT}: {exc}"))
+    return checks
+
+
+def check_chromium() -> tuple[bool | None, str, str]:
+    for cmd in ["chromium-browser", "chromium", "google-chrome", "google-chrome-stable"]:
+        if command_exists(cmd):
+            return ok("headless browser", f"{cmd} -> {shutil.which(cmd)}")
+    return warn("headless browser", "Chromium/Chrome not found; dashboard browser checks unavailable")
+
+
+def check_dashboard_port() -> tuple[bool | None, str, str]:
+    host = os.environ.get("AI_COMPANY_DASHBOARD_HOST", "127.0.0.1")
+    port = int(os.environ.get("AI_COMPANY_DASHBOARD_PORT", "8123"))
+    if port_available(host, port):
+        return ok("dashboard port", f"{host}:{port} available")
+    return warn("dashboard port", f"{host}:{port} already in use or not bindable")
+
+
+def check_security_reports() -> list[tuple[bool | None, str, str]]:
+    checks = []
+    secure = RUNTIME_ROOT / "outputs" / "credential-safety.md"
+    if secure.exists():
+        checks.append(ok("credential safety report", str(secure)))
+    else:
+        checks.append(warn("credential safety report", "run: aioco secure"))
+    license_report = RUNTIME_ROOT / "outputs" / "license-audit" / "report.md"
+    if license_report.exists():
+        checks.append(ok("license audit report", str(license_report)))
+    else:
+        checks.append(warn("license audit report", "run: aioco license-audit before public release"))
+    return checks
+
+
+def main() -> int:
+    checks: list[tuple[bool | None, str, str]] = []
+    checks.extend(check_hermes())
+    checks.append(check_credentials_shape())
+    checks.extend(check_runtime())
+    checks.append(check_chromium())
+    checks.append(check_dashboard_port())
+    checks.extend(check_security_reports())
+
+    print("AI Company OS doctor")
+    print(f"Root: {ROOT}")
+    print(f"Runtime: {RUNTIME_ROOT}")
+    print("")
+
+    failures = 0
+    warnings = 0
+    for state, name, detail in checks:
+        if state is True:
+            icon = "OK"
+        elif state is False:
+            icon = "FAIL"
+            failures += 1
+        else:
+            icon = "WARN"
+            warnings += 1
+        print(f"[{icon}] {name}: {detail}")
+
+    print("")
+    if failures:
+        print(f"Result: FAIL ({failures} failure(s), {warnings} warning(s))")
+        return 1
+    if warnings:
+        print(f"Result: OK with warnings ({warnings})")
+        return 0
+    print("Result: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

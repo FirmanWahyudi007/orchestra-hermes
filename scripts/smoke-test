@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+python3 -m py_compile scripts/run-task.py scripts/status scripts/dashboard
+TMP_OUT="$(mktemp)"
+./scripts/ceo-intake "Smoke test AI Company OS pipeline" > "$TMP_OUT"
+TASK_FILE="$(sed -n '1p' "$TMP_OUT")"
+rm -f "$TMP_OUT"
+AI_COMPANY_FAKE_AGENTS=true ./scripts/run-all "$TASK_FILE"
+TASK_ID="$(basename "$TASK_FILE" .md)"
+./scripts/status "$TASK_ID"
+./scripts/dashboard
+for f in status.json summary.md product.md cto.md cfo.md cmo.md coo.md legal.md auditor.md ceo-final.md; do
+  test -s "shared/outputs/$TASK_ID/$f"
+done
+echo "SMOKE_OK $TASK_ID"
