@@ -28,10 +28,15 @@ def list_dir(label: str, path: Path) -> None:
 
 def move(task_id: str, src: Path, dst: Path, action: str) -> int:
     ensure()
-    candidates = [src / f"{task_id}-decision.md", src / f"{task_id}.md"]
+    candidates = [
+        src / f"{task_id}-decision.md",
+        src / f"{task_id}.md",
+        MEM / f"{task_id}-decision.md",  # legacy location from pre-approval-flow runs
+        MEM / f"{task_id}.md",
+    ]
     found = next((p for p in candidates if p.exists()), None)
     if not found:
-        print(f"No draft memory found for {task_id} in {src}", file=sys.stderr)
+        print(f"No draft memory found for {task_id} in {src} or legacy memory root", file=sys.stderr)
         return 1
     target = dst / found.name
     shutil.move(str(found), str(target))
