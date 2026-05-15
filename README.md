@@ -57,6 +57,7 @@ Uninstall symlink only:
 aioco init my-company
 cd my-company
 aioco doctor
+aioco model status
 AI_COMPANY_FAKE_AGENTS=true aioco intake "Decide launch plan" --fake-run
 aioco status
 aioco dashboard
@@ -130,7 +131,19 @@ Run specific agents:
 aioco run-task .ai-company/tasks/YYYYMMDD-001.md cto cfo auditor ceo
 ```
 
-Check status:
+Check model/token readiness for real runs:
+
+```bash
+aioco model status
+aioco model sync
+aioco model test
+```
+
+- `status` checks Hermes base config, provider/model marker, credential marker without printing secrets, profile sync, and real-run readiness.
+- `sync` copies base Hermes config into all agent profiles.
+- `test` runs one small CEO model call to verify real inference works.
+
+Check task status:
 
 ```bash
 aioco status
