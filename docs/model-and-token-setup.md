@@ -160,7 +160,7 @@ AI_COMPANY_RETRIES=1 aioco intake "..." --run
 AI_COMPANY_AUTO_APPROVE=false aioco intake "..." --run
 ```
 
-Recommended Phase 0 setting:
+Recommended beta validation setting:
 
 ```bash
 AI_COMPANY_RETRIES=0 aioco intake "real user brief" --run
@@ -174,7 +174,7 @@ AI_COMPANY_FAKE_AGENTS=true aioco intake "demo brief" --fake-run
 
 ## Cheap model recommendation
 
-For Phase 0, use one cheap/fast model for all profiles.
+For beta validation, use one cheap/fast model for all profiles.
 
 Recommended MVP policy:
 
@@ -191,7 +191,7 @@ specialists -> cheap fast model
 auditor/ceo -> stronger model
 ```
 
-Do not add this complexity before Phase 0 evidence exists.
+Do not add this complexity before beta validation evidence exists.
 
 ## Troubleshooting
 
