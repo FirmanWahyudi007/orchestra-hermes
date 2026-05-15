@@ -19,6 +19,23 @@ Turn business goals into structured reviews, specialist recommendations, audited
 - `legal` — compliance, privacy, legal/reputation risk
 - `auditor` — contradiction, hallucination, actionability review
 
+## Requirements
+
+`aioco` requires Hermes Agent installed and configured first.
+
+If Hermes Agent is not installed, install it from:
+
+```txt
+https://github.com/NousResearch/hermes-agent
+```
+
+Verify Hermes before installing/running `aioco`:
+
+```bash
+hermes --version
+hermes doctor
+```
+
 ## Install
 
 Online install, no clone needed:
